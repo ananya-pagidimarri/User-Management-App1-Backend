@@ -9,32 +9,23 @@ dotenv.config();
 const app = express();
 const PORT = process.env.PORT || 4000;
 
-// ✅ Correct CORS
-app.use(cors({
-  origin: 'http://localhost:5173'
-}));
-
-// Middleware
+app.use(cors());
 app.use(express.json());
 
-// Routes
 app.use('/api/users', UserApp);
 
-// Connect DB
 mongoose.connect(process.env.DB_URL)
-  .then(() => {
-    console.log("DB connection successful");
+.then(() => {
+  console.log("DB connection successful");
 
-    app.listen(PORT, () => {
-      console.log(`Server started on port ${PORT}`);
-    });
-
-  })
-  .catch(err => {
-    console.log("DB connection error:", err.message);
+  app.listen(PORT, () => {
+    console.log(`Server started on port ${PORT}`);
   });
+})
+.catch(err => {
+  console.log("DB connection error:", err.message);
+});
 
-// Global Error Middleware
 app.use((err, req, res, next) => {
 
   if (err.name === "ValidationError") {
@@ -59,5 +50,4 @@ app.use((err, req, res, next) => {
   res.status(500).json({
     message: "Internal Server Error"
   });
-
 });
